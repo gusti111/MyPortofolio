@@ -14,8 +14,8 @@ const copy = {
   id: {
     nav: ["Beranda", "Tentang", "Keahlian", "Proyek", "Pengalaman", "Pendidikan", "Sertifikasi", "Kontak"],
     eyebrow: "PORTOFOLIO PERSONAL",
-    heroTitle: "Membangun solusi digital dengan pendekatan yang terstruktur.",
-    heroText: "Saya Gusty Faqikh, mahasiswa Teknik Informatika yang berfokus pada pengembangan perangkat lunak dan pengalaman digital yang bermanfaat.",
+    heroTitle: "Membangun produk digital yang bermanfaat melalui rekayasa perangkat lunak yang terarah.",
+    heroText: "Saya Gusty Faqikh, mahasiswa Teknik Informatika di Politeknik Negeri Pontianak yang mengembangkan aplikasi web dan perangkat lunak melalui proyek akademik maupun mandiri.",
     explore: "Jelajahi Proyek", resume: "Lihat CV", contact: "Hubungi Saya", selected: "PROYEK PILIHAN",
     selectedTitle: "Karya yang menunjukkan proses berpikir dan kemampuan teknis.",
     selectedText: "Pilihan proyek dari pengembangan aplikasi desktop, sistem web, hingga platform digital.",
@@ -30,8 +30,8 @@ const copy = {
   en: {
     nav: ["Home", "About", "Skills", "Projects", "Experience", "Education", "Certifications", "Contact"],
     eyebrow: "PERSONAL PORTFOLIO",
-    heroTitle: "Building digital solutions with a structured approach.",
-    heroText: "I'm Gusty Faqikh, an Informatics Engineering student focused on software development and useful digital experiences.",
+    heroTitle: "Building useful digital products through thoughtful engineering.",
+    heroText: "I'm Gusty Faqikh, an Informatics Engineering student at Politeknik Negeri Pontianak, developing web and software applications through academic and independent projects.",
     explore: "Explore Projects", resume: "View Resume", contact: "Get in Touch", selected: "SELECTED WORK",
     selectedTitle: "Projects that demonstrate problem-solving and technical practice.",
     selectedText: "Selected work across desktop applications, web systems, and digital platforms.",
@@ -257,10 +257,12 @@ function SectionHeading({ eyebrow, title, text, action }: any) {
   </div>;
 }
 
-function ProjectCard({ project, lang }: { project: Project; lang: Lang }) {
-  return <article className="project-card">
+function ProjectCard({ project, lang, index = 0 }: { project: Project; lang: Lang; index?: number }) {
+  return <article className="project-card" data-project-category={project.category}>
     <Link to={`/projects/${project.slug}`} className="project-image-link" aria-label={`View ${project.name} case study`}>
-      <img src={project.cover} alt={`${project.name} project cover`} loading="lazy"/>
+      <img src={project.cover} alt={`${project.name} project cover`} loading="lazy" decoding="async"/>
+      <span className="project-image-index">{String(index + 1).padStart(2, "0")} <span>/ PROJECT</span></span>
+      <span className="project-image-kind">{project.featured ? (lang === "id" ? "Pilihan" : "Selected") : project.category}</span>
       <span className="image-arrow"><ArrowUpRight size={18}/></span>
     </Link>
     <div className="project-card-body">
@@ -291,7 +293,7 @@ function HomePage({ t, lang }: any) {
       </div>
       <div className="hero-visual">
         <div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/>
-        <div className="monogram-card"><span className="monogram-label">PERSONAL MARK / 01</span><div className="monogram">G<span>F</span></div><div className="monogram-caption"><span>GUSTY FAQIKH</span><span>SOFTWARE DEVELOPER</span></div></div>
+        <div className="monogram-card"><span className="monogram-label">PERSONAL MARK / 01</span><div className="monogram">G<span>F</span></div><div className="hero-code-panel" aria-label="Developer profile snippet"><div><span>01</span><code><b>const</b> developer = "Gusty";</code></div><div><span>02</span><code><b>focus</b>: "Web &amp; Software"</code></div><div><span>03</span><code><b>status</b>: <i>open to internship</i><em/></code></div></div><div className="monogram-caption"><span>GUSTY FAQIKH</span><span>SOFTWARE DEVELOPER</span></div></div>
         <div className="floating-chip chip-top"><Code2 size={15}/> Software Development</div>
         <div className="floating-chip chip-bottom"><MapPin size={14}/> Pontianak, Indonesia</div>
         <div className="hero-index">01 <span/> 04</div>
