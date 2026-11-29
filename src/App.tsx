@@ -277,9 +277,9 @@ function ProjectCard({ project, lang, index = 0 }: { project: Project; lang: Lan
   return <article className="project-card" data-project-category={project.category}>
     <Link to={`/projects/${project.slug}`} className="project-image-link" aria-label={`View ${project.name} case study`}>
       <img src={project.cover} alt={`${project.name} project cover`} loading="lazy" decoding="async"/>
-      <span className="project-image-index">{String(index + 1).padStart(2, "0")} <span>/ PROJECT</span></span>
-      <span className="project-image-kind">{project.featured ? (lang === "id" ? "Pilihan" : "Selected") : project.category}</span>
-      <span className="image-arrow"><ArrowUpRight size={18}/></span>
+      <span className="project-image-index" aria-hidden="true">{String(index + 1).padStart(2, "0")} <span>/ PROJECT</span></span>
+      <span className="project-image-kind" aria-hidden="true">{project.featured ? (lang === "id" ? "Pilihan" : "Selected") : project.category}</span>
+      <span className="image-arrow" aria-hidden="true"><ArrowUpRight size={18}/></span>
     </Link>
     <div className="project-card-body">
       <div className="card-meta"><span>{project.category}</span><span className="dot-separator">•</span><span>{project.status}</span></div>
@@ -442,7 +442,7 @@ function ProjectsPage({ lang }: any) {
   const categories=["All",...Array.from(new Set(projects.map(p=>p.category)))];
   const filtered=useMemo(()=>projects.filter(p=>(category==="All"||p.category===category)&&`${p.name} ${p.summary} ${p.stack.join(" ")}`.toLowerCase().includes(query.toLowerCase())),[category,query]);
   return <><PageIntro eyebrow="PORTFOLIO / PROJECTS" title={lang==="id"?"Proyek dan eksplorasi pengembangan.":"Projects and development explorations."} text={lang==="id"?"Setiap proyek memiliki konteks, tujuan, dan tingkat kelengkapan yang berbeda. Detail yang belum terverifikasi ditandai secara terbuka.":"Projects vary in scope and completion. Details that still need verification are clearly identified."}/>
-    <section className="section container"><div className="project-tools"><label className="search-field"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={lang==="id"?"Cari proyek atau teknologi...":"Search projects or technologies..."} aria-label="Search projects"/></label><div className="filter-row"><Filter size={16}/>{categories.map(c=><button key={c} type="button" aria-pressed={category===c} className={`filter-chip ${category===c?"selected":""}`} onClick={()=>setCategory(c)}>{c==="All"?(lang==="id"?"Semua":"All"):c}</button>)}</div></div>
+    <section className="section container"><h2 className="sr-only">{lang === "id" ? "Daftar proyek" : "Project listing"}</h2><div className="project-tools"><label className="search-field"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={lang==="id"?"Cari proyek atau teknologi...":"Search projects or technologies..."} aria-label="Search projects"/></label><div className="filter-row"><Filter size={16}/>{categories.map(c=><button key={c} type="button" aria-pressed={category===c} className={`filter-chip ${category===c?"selected":""}`} onClick={()=>setCategory(c)}>{c==="All"?(lang==="id"?"Semua":"All"):c}</button>)}</div></div>
     <div className="project-results" aria-live="polite">{lang==="id"?`Menampilkan ${filtered.length} dari ${projects.length} proyek`:`Showing ${filtered.length} of ${projects.length} projects`}</div>
     <div className="project-grid">{filtered.map(p=><ProjectCard key={p.slug} project={p} lang={lang} index={projects.indexOf(p)}/>)}</div>
     {filtered.length===0&&<div className="empty-state"><Search size={28}/><h3>{lang==="id"?"Tidak ada proyek ditemukan":"No projects found"}</h3><p>{lang==="id"?"Coba kata kunci atau kategori lain.":"Try another search term or category."}</p><button className="button button-secondary" onClick={()=>{setQuery("");setCategory("All")}}>{lang==="id"?"Reset filter":"Reset filters"}</button></div>}</section></>;
