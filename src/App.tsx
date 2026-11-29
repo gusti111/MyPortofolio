@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
-  ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Award, BriefcaseBusiness, Check, ChevronDown,
+  ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Award, BriefcaseBusiness, Check,
   Command, Copy, Download, FileText, Github, GraduationCap, Home, Languages, Mail,
   Menu, Moon, Search, Sun, X, Code2, Database, MapPin, Linkedin, Sparkles, Filter, Layers3
 } from "lucide-react";
