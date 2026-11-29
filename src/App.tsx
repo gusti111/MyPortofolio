@@ -267,7 +267,7 @@ function SectionHeading({ eyebrow, title, text, action }: any) {
 
 function ProjectCard({ project, lang, index = 0 }: { project: Project; lang: Lang; index?: number }) {
   return <article className="project-card" data-project-category={project.category}>
-    <Link to={`/projects/${project.slug}`} className="project-image-link" aria-label={`View ${project.name} case study, ${String(index + 1).padStart(2, "0")} / PROJECT, ${project.featured ? (lang === "id" ? "Pilihan" : "Selected") : project.category}`}>
+    <Link to={`/projects/${project.slug}`} className="project-image-link" aria-label={`${String(index + 1).padStart(2, "0")} / PROJECT ${project.featured ? (lang === "id" ? "Pilihan" : "Selected") : project.category} — View ${project.name} case study`}>
       <img src={project.cover} alt={`${project.name} project cover`} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} decoding="async"/>
       <span className="project-image-index" aria-hidden="true">{String(index + 1).padStart(2, "0")} <span>/ PROJECT</span></span>
       <span className="project-image-kind" aria-hidden="true">{project.featured ? (lang === "id" ? "Pilihan" : "Selected") : project.category}</span>
