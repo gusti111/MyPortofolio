@@ -17,7 +17,7 @@ concurrency:
 jobs:
   deploy:
     name: Build and deploy the Vite app to Firebase Hosting
-    if: >-\n      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') ||\n      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    if: ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
     runs-on: ubuntu-latest
     steps:
       - name: Check Firebase deployment secret
@@ -93,7 +93,7 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 "$BASE_URL/" -o /tmp/portfolio-home.html
-          grep -Eq '<script[^>]+src="/assets/[^"]+\\.js"' /tmp/portfolio-home.html
+          grep -Eq '<script[^>]+src="/assets/[^"]+\.js"' /tmp/portfolio-home.html
           curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 "$BASE_URL/projects/gurupro" -o /tmp/portfolio-project.html
           grep -q 'id="root"' /tmp/portfolio-project.html
           curl --fail --silent --show-error "$BASE_URL/robots.txt" -o /tmp/portfolio-robots.txt
