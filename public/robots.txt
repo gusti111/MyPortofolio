@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://myportofolio-dc48d.web.app/sitemap.xml
