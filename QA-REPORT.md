@@ -66,6 +66,7 @@ Lighthouse scores vary with runner and test conditions. Use the per-route values
 - Firebase Hosting is configured in `firebase.json` and `.firebaserc`.
 - The repository previously had no Firebase deployment workflow.
 - A Firebase live-deployment workflow is included in the release PR. It only deploys after Portfolio CI succeeds on `main`, or a manual run is started from `main`.
+- The first post-merge Firebase workflow run (#3, 29 November 2026) completed with deployment skipped because the repository secret `FIREBASE_SERVICE_ACCOUNT_MYPORTOFOLIO_DC48D` was empty/unconfigured. No Firebase live deployment was performed.
 - The workflow requires the GitHub repository secret `FIREBASE_SERVICE_ACCOUNT_MYPORTOFOLIO_DC48D`. If that secret is absent, the workflow skips deployment and reports the missing setup; it does not expose credentials or fail the application CI. When deployed, a smoke test checks the Vite asset entry point, a direct project route, `robots.txt`, and `sitemap.xml`.
 - The GitHub Pages workflow observed during QA used the default Jekyll source build from the repository root. It did not build the Vite `dist/` bundle and is not treated as the production application deployment.
 
