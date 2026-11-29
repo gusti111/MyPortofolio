@@ -121,21 +121,31 @@ Firebase Hosting serves the production output from `dist/`. Review `firebase.jso
 ## Project structure
 
     MyPortofolio/
+    ├── .github/
+    │   └── workflows/
+    │       ├── ci.yml
+    │       └── firebase-hosting-deploy.yml
     ├── public/
-    │   └── assets/       # Favicon, social card, project artwork
+    │   ├── assets/       # Original brand and project artwork
+    │   ├── robots.txt
+    │   └── sitemap.xml
+    ├── scripts/
+    │   └── verify-portfolio.mjs
     ├── src/
-    │   ├── App.tsx
     │   ├── data/
     │   │   └── portfolio.ts
-    │   ├── styles.css
-    │   └── main.tsx
-    ├── design/
-    ├── DESIGN-SYSTEM.md
-    ├── QA-REPORT.md
+    │   ├── pages/
+    │   │   └── SecondaryPages.tsx
+    │   ├── App.tsx
+    │   ├── main.tsx
+    │   └── styles.css
     ├── firebase.json
-    └── package.json
+    ├── index.html
+    ├── lighthouserc.json
+    ├── package.json
+    └── QA-REPORT.md
 
-Portfolio content and project metadata are maintained in src/data/portfolio.ts.
+Portfolio content and project metadata are maintained in `src/data/portfolio.ts`.
 
 ## Content accuracy checklist
 
