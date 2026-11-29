@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
-  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Award, BriefcaseBusiness, Check, ChevronDown,
+  ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Award, BriefcaseBusiness, Check, ChevronDown,
   Command, Copy, Download, FileText, Github, GraduationCap, Home, Languages, Mail,
   Menu, Moon, Search, Sun, X, Code2, MapPin, Linkedin, Sparkles, Filter, Layers3
 } from "lucide-react";
@@ -62,7 +62,43 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const location = useLocation();
-  useEffect(() => { setMenuOpen(false); window.scrollTo({ top: 0, behavior: "auto" }); }, [location.pathname]);
+  useEffect(() => {
+    setMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: "auto" });
+    document.getElementById("main-content")?.focus({ preventScroll: true });
+  }, [location.pathname]);
+  useEffect(() => {
+    const path = location.pathname;
+    const project = path.startsWith("/projects/")
+      ? projects.find((item) => item.slug === path.split("/").filter(Boolean).pop())
+      : undefined;
+    const labels: Record<string, { en: string; id: string; descriptionEn: string; descriptionId: string }> = {
+      "/": { en: "Home", id: "Beranda", descriptionEn: "Portfolio of Gusty Faqikh, an Informatics Engineering student and software developer.", descriptionId: "Portofolio Gusty Faqikh, mahasiswa Teknik Informatika dan software developer." },
+      "/about": { en: "About", id: "Tentang", descriptionEn: "Background, interests, and professional direction of Gusty Faqikh.", descriptionId: "Latar belakang, minat, dan arah profesional Gusty Faqikh." },
+      "/skills": { en: "Skills", id: "Keahlian", descriptionEn: "Development technologies and practices used or studied by Gusty Faqikh.", descriptionId: "Teknologi dan praktik pengembangan yang pernah digunakan atau dipelajari Gusty Faqikh." },
+      "/projects": { en: "Projects", id: "Proyek", descriptionEn: "Selected software, web, and application development projects by Gusty Faqikh.", descriptionId: "Pilihan proyek software, web, dan pengembangan aplikasi oleh Gusty Faqikh." },
+      "/experience": { en: "Experience", id: "Pengalaman", descriptionEn: "Work experience, organizational activities, and contributions.", descriptionId: "Pengalaman kerja, kegiatan organisasi, dan kontribusi." },
+      "/education": { en: "Education", id: "Pendidikan", descriptionEn: "Academic background and education details.", descriptionId: "Latar belakang dan informasi pendidikan." },
+      "/certifications": { en: "Certifications", id: "Sertifikasi", descriptionEn: "Professional learning and credential sources.", descriptionId: "Pembelajaran profesional dan sumber kredensial." },
+      "/resume": { en: "Resume", id: "CV", descriptionEn: "Professional resume and selected development experience.", descriptionId: "CV profesional dan pengalaman pengembangan pilihan." },
+      "/contact": { en: "Contact", id: "Kontak", descriptionEn: "Professional contact channels for internship and project discussions.", descriptionId: "Kontak profesional untuk peluang internship dan diskusi proyek." }
+    };
+    const page = labels[path];
+    const title = project
+      ? `${project.name} Case Study`
+      : page
+        ? (prefs.lang === "id" ? page.id : page.en)
+        : "Page Not Found";
+    const description = project
+      ? project.summary
+      : page
+        ? (prefs.lang === "id" ? page.descriptionId : page.descriptionEn)
+        : "The requested page could not be found.";
+    document.title = `${title} | Gusty Faqikh`;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+    document.querySelector('meta[property="og:title"]')?.setAttribute("content", `${title} | Gusty Faqikh`);
+    document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
+  }, [location.pathname, prefs.lang]);
   useEffect(() => {
     if (
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
@@ -125,7 +161,7 @@ function App() {
   }, []);
   return <div className="app-shell">
     <Header {...prefs} menuOpen={menuOpen} setMenuOpen={setMenuOpen} setCommandOpen={setCommandOpen} />
-    <main id="main-content">
+    <main id="main-content" className="page-transition" tabIndex={-1} key={location.pathname}>
       <Routes>
         <Route path="/" element={<HomePage {...prefs} />} />
         <Route path="/about" element={<AboutPage {...prefs} />} />
@@ -141,8 +177,57 @@ function App() {
       </Routes>
     </main>
     <Footer t={prefs.t} />
+    <ScrollEffects lang={prefs.lang} />
     {commandOpen && <CommandPalette close={() => setCommandOpen(false)} lang={prefs.lang} setTheme={prefs.setTheme} setLang={prefs.setLang} />}
   </div>;
+}
+
+function ScrollEffects({ lang }: { lang: Lang }) {
+  const progressRef = useRef<HTMLDivElement>(null);
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+        if (progressRef.current) progressRef.current.style.transform = `scaleX(${progress})`;
+        setShowTop(window.scrollY > 520);
+      });
+    };
+
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  const scrollToTop = () => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  };
+
+  return <>
+    <div ref={progressRef} className="scroll-progress" aria-hidden="true" />
+    {showTop && (
+      <button
+        type="button"
+        className="back-to-top"
+        onClick={scrollToTop}
+        aria-label={lang === "id" ? "Kembali ke atas" : "Back to top"}
+        title={lang === "id" ? "Kembali ke atas" : "Back to top"}
+      >
+        <ArrowUp size={18} />
+      </button>
+    )}
+  </>;
 }
 
 function Header({ lang, setLang, theme, setTheme, t, menuOpen, setMenuOpen, setCommandOpen }: any) {
@@ -265,7 +350,8 @@ function ProjectsPage({ lang }: any) {
   const categories=["All",...Array.from(new Set(projects.map(p=>p.category)))];
   const filtered=useMemo(()=>projects.filter(p=>(category==="All"||p.category===category)&&`${p.name} ${p.summary} ${p.stack.join(" ")}`.toLowerCase().includes(query.toLowerCase())),[category,query]);
   return <><PageIntro eyebrow="PORTFOLIO / PROJECTS" title={lang==="id"?"Proyek dan eksplorasi pengembangan.":"Projects and development explorations."} text={lang==="id"?"Setiap proyek memiliki konteks, tujuan, dan tingkat kelengkapan yang berbeda. Detail yang belum terverifikasi ditandai secara terbuka.":"Projects vary in scope and completion. Details that still need verification are clearly identified."}/>
-    <section className="section container"><div className="project-tools"><label className="search-field"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={lang==="id"?"Cari proyek atau teknologi...":"Search projects or technologies..."} aria-label="Search projects"/></label><div className="filter-row"><Filter size={16}/>{categories.map(c=><button key={c} className={`filter-chip ${category===c?"selected":""}`} onClick={()=>setCategory(c)}>{c==="All"?(lang==="id"?"Semua":"All"):c}</button>)}</div></div>
+    <section className="section container"><div className="project-tools"><label className="search-field"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={lang==="id"?"Cari proyek atau teknologi...":"Search projects or technologies..."} aria-label="Search projects"/></label><div className="filter-row"><Filter size={16}/>{categories.map(c=><button key={c} type="button" aria-pressed={category===c} className={`filter-chip ${category===c?"selected":""}`} onClick={()=>setCategory(c)}>{c==="All"?(lang==="id"?"Semua":"All"):c}</button>)}</div></div>
+    <div className="project-results" aria-live="polite">{lang==="id"?`Menampilkan ${filtered.length} dari ${projects.length} proyek`:`Showing ${filtered.length} of ${projects.length} projects`}</div>
     <div className="project-grid">{filtered.map(p=><ProjectCard key={p.slug} project={p} lang={lang}/>)}</div>
     {filtered.length===0&&<div className="empty-state"><Search size={28}/><h3>{lang==="id"?"Tidak ada proyek ditemukan":"No projects found"}</h3><p>{lang==="id"?"Coba kata kunci atau kategori lain.":"Try another search term or category."}</p><button className="button button-secondary" onClick={()=>{setQuery("");setCategory("All")}}>{lang==="id"?"Reset filter":"Reset filters"}</button></div>}</section></>;
 }
