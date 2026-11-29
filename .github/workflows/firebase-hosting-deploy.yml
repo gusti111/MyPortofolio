@@ -17,7 +17,7 @@ concurrency:
 jobs:
   deploy:
     name: Build and deploy the Vite app to Firebase Hosting
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    if: >-\n      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') ||\n      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
       - name: Check Firebase deployment secret
@@ -85,6 +85,22 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MYPORTOFOLIO_DC48D }}
           projectId: myportofolio-dc48d
           channelId: live
+
+      - name: Smoke test the live Firebase SPA
+        if: steps.firebase-secret.outputs.configured == 'true'
+        env:
+          BASE_URL: https://myportofolio-dc48d.web.app
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 "$BASE_URL/" -o /tmp/portfolio-home.html
+          grep -Eq '<script[^>]+src="/assets/[^"]+\\.js"' /tmp/portfolio-home.html
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 "$BASE_URL/projects/gurupro" -o /tmp/portfolio-project.html
+          grep -q 'id="root"' /tmp/portfolio-project.html
+          curl --fail --silent --show-error "$BASE_URL/robots.txt" -o /tmp/portfolio-robots.txt
+          grep -q 'sitemap.xml' /tmp/portfolio-robots.txt
+          curl --fail --silent --show-error "$BASE_URL/sitemap.xml" -o /tmp/portfolio-sitemap.xml
+          grep -Fq "$BASE_URL/projects/gurupro" /tmp/portfolio-sitemap.xml
+          echo "Firebase live smoke tests passed for the homepage, SPA project route, robots.txt, and sitemap.xml."
 
       - name: Add deployment result to summary
         if: steps.firebase-secret.outputs.configured == 'true'
