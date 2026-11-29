@@ -64,6 +64,58 @@ function App() {
   const location = useLocation();
   useEffect(() => { setMenuOpen(false); window.scrollTo({ top: 0, behavior: "auto" }); }, [location.pathname]);
   useEffect(() => {
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      typeof IntersectionObserver === "undefined"
+    ) return;
+
+    const selector = [
+      "main .hero-copy",
+      "main .hero-visual",
+      "main .section-heading",
+      "main .project-card",
+      "main .intro-grid",
+      "main .skill-preview",
+      "main .split-section",
+      "main .credential-strip",
+      "main .page-intro",
+      "main .prose-block",
+      "main .facts-grid",
+      "main .skill-group",
+      "main .timeline-entry",
+      "main .education-card",
+      "main .certificate-card",
+      "main .contact-layout",
+      "main .resume-paper",
+      "main .not-found"
+    ].join(", ");
+
+    const candidates = Array.from(document.querySelectorAll<HTMLElement>(selector));
+    const pending = candidates.filter((element) => {
+      const top = element.getBoundingClientRect().top;
+      return top > window.innerHeight * 0.88;
+    });
+
+    pending.forEach((element, index) => {
+      element.classList.add("motion-pending");
+      element.style.setProperty("--motion-delay", `${(index % 4) * 65}ms`);
+    });
+
+    if (!pending.length) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("motion-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -48px 0px" });
+
+    pending.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [location.pathname]);
+  useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setCommandOpen(v => !v); }
       if (e.key === "Escape") { setCommandOpen(false); setMenuOpen(false); }
