@@ -160,6 +160,7 @@ function App() {
     return () => window.removeEventListener("keydown", handler);
   }, []);
   return <div className="app-shell">
+    <a className="skip-link" href="#main-content">{prefs.lang === "id" ? "Lewati ke konten utama" : "Skip to main content"}</a>
     <Header {...prefs} menuOpen={menuOpen} setMenuOpen={setMenuOpen} setCommandOpen={setCommandOpen} />
     <main id="main-content" className="page-transition" tabIndex={-1} key={location.pathname}>
       <Routes>
