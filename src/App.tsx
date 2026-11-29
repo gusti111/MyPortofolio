@@ -350,7 +350,7 @@ function TechStackSection({ lang, t }: { lang: Lang; t: any }) {
             <p>{lang === "id" ? "Pilih kategori lain untuk menjelajahi toolkit." : "Select another category to explore the toolkit."}</p>
           </div>
         </div>
-        <div className="tech-stack-items">{selectedGroup.items.map((item, index) => <span className="tech-stack-item" key={item} style={{ "--item-index": index } as React.CSSProperties}><span className="tech-stack-item-dot"/>{item}</span>)}</div>
+        <div className="tech-stack-items">{selectedGroup.items.map((item, index) => <span className="tech-stack-item" key={item} style={{ "--item-index": index } as import("react").CSSProperties}><span className="tech-stack-item-dot"/>{item}</span>)}</div>
         <div className="tech-stack-note"><Layers3 size={16}/><span>{lang === "id" ? "Ditampilkan sebagai teknologi yang digunakan atau dipelajari, bukan peringkat kemampuan." : "Shown as technologies used or studied, not as proficiency rankings."}</span></div>
       </div>
     </div>
