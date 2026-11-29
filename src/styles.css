@@ -714,3 +714,5 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .development-focus-card,.experience-entry-card,.credential-card,.project-highlight-card { transition: none !important; }
 }
+
+.case-divider { grid-column: 1 / -1; height: 1px; margin: 9px 0; background: var(--border); }
