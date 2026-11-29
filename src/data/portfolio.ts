@@ -101,5 +101,18 @@ export const education = [
 ];
 
 export const certificates = [
-  { title: "Professional certificates and learning credentials", issuer: "LinkedIn profile", note: "Open the LinkedIn profile to review the credentials currently listed there.", href: profile.linkedin }
+  {
+    title: "Python Essentials 1",
+    issuer: "Cisco Networking Academy",
+    year: "2026",
+    note: "Foundational Python learning credential. Open LinkedIn to review the listed credential details.",
+    href: profile.linkedin
+  },
+  {
+    title: "Python Essentials 2",
+    issuer: "Cisco Networking Academy",
+    year: "2026",
+    note: "Further Python learning credential. Open LinkedIn to review the listed credential details.",
+    href: profile.linkedin
+  }
 ];
