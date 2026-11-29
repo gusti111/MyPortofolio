@@ -25,6 +25,7 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MYPORTOFOLIO_DC48D }}
         run: |
+          set -euo pipefail
           if [ -n "$FIREBASE_SERVICE_ACCOUNT" ]; then
             echo "configured=true" >> "$GITHUB_OUTPUT"
             echo "Firebase deployment credential is configured."
@@ -33,7 +34,7 @@ jobs:
             {
               echo "## Firebase deployment skipped"
               echo
-              echo "Add the repository secret `FIREBASE_SERVICE_ACCOUNT_MYPORTOFOLIO_DC48D` to enable automatic live deployment."
+              echo 'Add the repository secret FIREBASE_SERVICE_ACCOUNT_MYPORTOFOLIO_DC48D to enable automatic live deployment.'
               echo "The source build and CI checks are unaffected."
             } >> "$GITHUB_STEP_SUMMARY"
             echo "::notice::Firebase deployment skipped: repository secret FIREBASE_SERVICE_ACCOUNT_MYPORTOFOLIO_DC48D is not configured."
