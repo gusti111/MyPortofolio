@@ -98,6 +98,9 @@ function App() {
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
     document.querySelector('meta[property="og:title"]')?.setAttribute("content", `${title} | Gusty Faqikh`);
     document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
+    document.querySelector('meta[property="og:type"]')?.setAttribute("content", project ? "article" : "profile");
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", `${title} | Gusty Faqikh`);
+    document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", description);
     const canonicalUrl = new URL(location.pathname, window.location.origin).toString();
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonicalUrl);
     document.querySelector('meta[property="og:url"]')?.setAttribute("content", canonicalUrl);
@@ -375,7 +378,7 @@ function DevelopmentFocusSection({ lang }: { lang: Lang }) {
       number: "02",
       title: lang === "id" ? "Aplikasi & Workflow" : "Applications & Workflows",
       text: lang === "id" ? "Mengembangkan alur aplikasi untuk kebutuhan akademik, operasional, dan administrasi." : "Developing application workflows for academic, operational, and administrative needs.",
-      stack: ["Python", "PySide6", "Laravel"]
+      stack: ["Python", "PyQt6", "PySide6", "Laravel"]
     },
     {
       icon: <Database size={20}/>,
