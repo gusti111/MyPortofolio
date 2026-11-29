@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Award, BriefcaseBusiness, Check,
@@ -6,16 +6,12 @@ import {
   Menu, Moon, Search, Sun, X, Code2, Database, MapPin, Linkedin, Sparkles, Filter, Layers3
 } from "lucide-react";
 import { experience, profile, projects, skillGroups, type Project } from "./data/portfolio";
+import { ProjectPage, ExperiencePage, EducationPage, CertificationsPage, ResumePage, ContactPage } from "./pages/SecondaryPages";
 
 type Lang = "id" | "en";
 type Theme = "light" | "dark" | "system";
 
-const ProjectPage = lazy(() => import("./pages/SecondaryPages").then((module) => ({ default: module.ProjectPage })));
-const ExperiencePage = lazy(() => import("./pages/SecondaryPages").then((module) => ({ default: module.ExperiencePage })));
-const EducationPage = lazy(() => import("./pages/SecondaryPages").then((module) => ({ default: module.EducationPage })));
-const CertificationsPage = lazy(() => import("./pages/SecondaryPages").then((module) => ({ default: module.CertificationsPage })));
-const ResumePage = lazy(() => import("./pages/SecondaryPages").then((module) => ({ default: module.ResumePage })));
-const ContactPage = lazy(() => import("./pages/SecondaryPages").then((module) => ({ default: module.ContactPage })));
+
 
 const copy = {
   id: {
@@ -176,22 +172,21 @@ function App() {
     <a className="skip-link" href="#main-content">{prefs.lang === "id" ? "Lewati ke konten utama" : "Skip to main content"}</a>
     <Header {...prefs} menuOpen={menuOpen} setMenuOpen={setMenuOpen} setCommandOpen={setCommandOpen} />
     <main id="main-content" className="page-transition" tabIndex={-1} key={location.pathname}>
-      <Suspense fallback={<div className="route-loading container" role="status">{prefs.lang === "id" ? "Memuat halaman..." : "Loading page..."}</div>}>
-        <Routes>
-          <Route path="/" element={<HomePage {...prefs} />} />
-          <Route path="/index.html" element={<Navigate to="/" replace />} />
-          <Route path="/about" element={<AboutPage {...prefs} />} />
-          <Route path="/skills" element={<SkillsPage {...prefs} />} />
-          <Route path="/projects" element={<ProjectsPage {...prefs} />} />
-          <Route path="/projects/:slug" element={<ProjectPage lang={prefs.lang} />} />
-          <Route path="/experience" element={<ExperiencePage lang={prefs.lang} />} />
-          <Route path="/education" element={<EducationPage lang={prefs.lang} />} />
-          <Route path="/certifications" element={<CertificationsPage lang={prefs.lang} />} />
-          <Route path="/resume" element={<ResumePage lang={prefs.lang} />} />
-          <Route path="/contact" element={<ContactPage lang={prefs.lang} />} />
-          <Route path="*" element={<NotFound {...prefs} />} />
+      <Routes>
+        <Route path="/" element={<HomePage {...prefs} />} />
+        <Route path="/index.html" element={<Navigate to="/" replace />} />
+        <Route path="/about" element={<AboutPage {...prefs} />} />
+        <Route path="/skills" element={<SkillsPage {...prefs} />} />
+        <Route path="/projects" element={<ProjectsPage {...prefs} />} />
+        <Route path="/projects/:slug" element={<ProjectPage lang={prefs.lang} />} />
+        <Route path="/experience" element={<ExperiencePage lang={prefs.lang} />} />
+        <Route path="/education" element={<EducationPage lang={prefs.lang} />} />
+        <Route path="/certifications" element={<CertificationsPage lang={prefs.lang} />} />
+        <Route path="/resume" element={<ResumePage lang={prefs.lang} />} />
+        <Route path="/contact" element={<ContactPage lang={prefs.lang} />} />
+        <Route path="*" element={<NotFound {...prefs} />} />
         </Routes>
-      </Suspense>
+
     </main>
     <Footer t={prefs.t} />
     <ScrollEffects lang={prefs.lang} />
@@ -275,8 +270,8 @@ function SectionHeading({ eyebrow, title, text, action }: any) {
 
 function ProjectCard({ project, lang, index = 0 }: { project: Project; lang: Lang; index?: number }) {
   return <article className="project-card" data-project-category={project.category}>
-    <Link to={`/projects/${project.slug}`} className="project-image-link" aria-label={`View ${project.name} case study`}>
-      <img src={project.cover} alt={`${project.name} project cover`} loading="lazy" decoding="async"/>
+    <Link to={`/projects/${project.slug}`} className="project-image-link" aria-label={`View ${project.name} case study, ${String(index + 1).padStart(2, "0")} / PROJECT, ${project.featured ? (lang === "id" ? "Pilihan" : "Selected") : project.category}`}>
+      <img src={project.cover} alt={`${project.name} project cover`} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} decoding="async"/>
       <span className="project-image-index" aria-hidden="true">{String(index + 1).padStart(2, "0")} <span>/ PROJECT</span></span>
       <span className="project-image-kind" aria-hidden="true">{project.featured ? (lang === "id" ? "Pilihan" : "Selected") : project.category}</span>
       <span className="image-arrow" aria-hidden="true"><ArrowUpRight size={18}/></span>
