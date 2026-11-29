@@ -14,8 +14,8 @@ const copy = {
   id: {
     nav: ["Beranda", "Tentang", "Keahlian", "Proyek", "Pengalaman", "Pendidikan", "Sertifikasi", "Kontak"],
     eyebrow: "PORTOFOLIO PERSONAL",
-    heroTitle: "Membangun solusi digital dengan pendekatan yang terstruktur.",
-    heroText: "Saya Gusty Faqikh, mahasiswa Teknik Informatika yang berfokus pada pengembangan perangkat lunak dan pengalaman digital yang bermanfaat.",
+    heroTitle: "Membangun produk digital yang bermanfaat melalui rekayasa perangkat lunak yang terarah.",
+    heroText: "Saya Gusty Faqikh, mahasiswa Teknik Informatika di Politeknik Negeri Pontianak yang mengembangkan aplikasi web dan perangkat lunak melalui proyek akademik maupun mandiri.",
     explore: "Jelajahi Proyek", resume: "Lihat CV", contact: "Hubungi Saya", selected: "PROYEK PILIHAN",
     selectedTitle: "Karya yang menunjukkan proses berpikir dan kemampuan teknis.",
     selectedText: "Pilihan proyek dari pengembangan aplikasi desktop, sistem web, hingga platform digital.",
@@ -30,8 +30,8 @@ const copy = {
   en: {
     nav: ["Home", "About", "Skills", "Projects", "Experience", "Education", "Certifications", "Contact"],
     eyebrow: "PERSONAL PORTFOLIO",
-    heroTitle: "Building digital solutions with a structured approach.",
-    heroText: "I'm Gusty Faqikh, an Informatics Engineering student focused on software development and useful digital experiences.",
+    heroTitle: "Building useful digital products through thoughtful engineering.",
+    heroText: "I'm Gusty Faqikh, an Informatics Engineering student at Politeknik Negeri Pontianak, developing web and software applications through academic and independent projects.",
     explore: "Explore Projects", resume: "View Resume", contact: "Get in Touch", selected: "SELECTED WORK",
     selectedTitle: "Projects that demonstrate problem-solving and technical practice.",
     selectedText: "Selected work across desktop applications, web systems, and digital platforms.",
@@ -257,10 +257,12 @@ function SectionHeading({ eyebrow, title, text, action }: any) {
   </div>;
 }
 
-function ProjectCard({ project, lang }: { project: Project; lang: Lang }) {
-  return <article className="project-card">
+function ProjectCard({ project, lang, index = 0 }: { project: Project; lang: Lang; index?: number }) {
+  return <article className="project-card" data-project-category={project.category}>
     <Link to={`/projects/${project.slug}`} className="project-image-link" aria-label={`View ${project.name} case study`}>
-      <img src={project.cover} alt={`${project.name} project cover`} loading="lazy"/>
+      <img src={project.cover} alt={`${project.name} project cover`} loading="lazy" decoding="async"/>
+      <span className="project-image-index">{String(index + 1).padStart(2, "0")} <span>/ PROJECT</span></span>
+      <span className="project-image-kind">{project.featured ? (lang === "id" ? "Pilihan" : "Selected") : project.category}</span>
       <span className="image-arrow"><ArrowUpRight size={18}/></span>
     </Link>
     <div className="project-card-body">
@@ -291,7 +293,7 @@ function HomePage({ t, lang }: any) {
       </div>
       <div className="hero-visual">
         <div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/>
-        <div className="monogram-card"><span className="monogram-label">PERSONAL MARK / 01</span><div className="monogram">G<span>F</span></div><div className="monogram-caption"><span>GUSTY FAQIKH</span><span>SOFTWARE DEVELOPER</span></div></div>
+        <div className="monogram-card"><span className="monogram-label">PERSONAL MARK / 01</span><div className="monogram">G<span>F</span></div><div className="hero-code-panel" aria-label="Developer profile snippet"><div><span>01</span><code><b>const</b> developer = "Gusty";</code></div><div><span>02</span><code><b>focus</b>: "Web &amp; Software"</code></div><div><span>03</span><code><b>status</b>: <i>open to internship</i><em/></code></div></div><div className="monogram-caption"><span>GUSTY FAQIKH</span><span>SOFTWARE DEVELOPER</span></div></div>
         <div className="floating-chip chip-top"><Code2 size={15}/> Software Development</div>
         <div className="floating-chip chip-bottom"><MapPin size={14}/> Pontianak, Indonesia</div>
         <div className="hero-index">01 <span/> 04</div>
@@ -300,7 +302,7 @@ function HomePage({ t, lang }: any) {
     </section>
     <section id="selected-work" className="section container">
       <SectionHeading eyebrow={t.selected} title={t.selectedTitle} text={t.selectedText} action={<Link to="/projects" className="text-link desktop-only">{t.viewAll}<ArrowUpRight size={16}/></Link>}/>
-      <div className="project-grid">{featured.map(p => <ProjectCard key={p.slug} project={p} lang={lang}/>)}</div>
+      <div className="project-grid">{featured.map((p, index) => <ProjectCard key={p.slug} project={p} lang={lang} index={index}/>)}</div>
       <Link to="/projects" className="button button-secondary mobile-only full-button">{t.viewAll}<ArrowRight size={16}/></Link>
     </section>
     <section className="section section-muted">
@@ -309,11 +311,7 @@ function HomePage({ t, lang }: any) {
         <div><h2>{t.aboutTitle}</h2><p className="large-copy">{t.aboutText}</p><Link to="/about" className="text-link">{lang === "id" ? "Kenali saya lebih jauh" : "More about me"}<ArrowRight size={16}/></Link></div>
       </div>
     </section>
-    <section className="section container">
-      <SectionHeading eyebrow={t.skills} title={t.skillsTitle}/>
-      <div className="skill-preview-grid">{skillGroups.slice(0, 4).map(g => <div className="skill-preview" key={g.title}><span className="skill-icon"><Layers3 size={18}/></span><h3>{g.title}</h3><div className="tag-row">{g.items.slice(0, 5).map(s => <span className="tag" key={s}>{s}</span>)}</div></div>)}</div>
-      <Link to="/skills" className="text-link">{lang === "id" ? "Lihat seluruh keahlian" : "Explore all skills"}<ArrowRight size={16}/></Link>
-    </section>
+    <TechStackSection lang={lang} t={t}/>
     <section className="section section-muted">
       <div className="container split-section">
         <div><span className="eyebrow">{t.experience}</span><h2>{t.experienceTitle}</h2><Link to="/experience" className="text-link">{lang === "id" ? "Lihat perjalanan" : "View experience"}<ArrowRight size={16}/></Link></div>
@@ -326,6 +324,37 @@ function HomePage({ t, lang }: any) {
     </section>
     <ContactCTA t={t} lang={lang}/>
   </>;
+}
+
+function TechStackSection({ lang, t }: { lang: Lang; t: any }) {
+  const [activeGroup, setActiveGroup] = useState(skillGroups[0]?.title ?? "Frontend Development");
+  const selectedGroup = skillGroups.find((group) => group.title === activeGroup) ?? skillGroups[0];
+  return <section className="section container tech-stack-section">
+    <div className="tech-stack-heading">
+      <div><span className="eyebrow">{t.skills}</span>
+        <h2>{lang === "id" ? "Toolkit untuk membangun dan mengembangkan produk digital." : "A practical toolkit for building digital products."}</h2>
+        <p>{lang === "id" ? "Teknologi yang pernah digunakan atau dipelajari. Daftar ini tidak menggunakan persentase keahlian yang belum terukur." : "Technologies used or studied, presented without unverified proficiency scores."}</p>
+      </div>
+      <Link to="/skills" className="text-link">{lang === "id" ? "Lihat semua" : "View all"}<ArrowUpRight size={16}/></Link>
+    </div>
+    <div className="tech-stack-panel">
+      <div className="tech-stack-tabs" role="group" aria-label={lang === "id" ? "Kategori teknologi" : "Technology categories"}>
+        {skillGroups.map((group, index) => <button key={group.title} type="button" className={`tech-stack-tab ${activeGroup === group.title ? "active" : ""}`} aria-pressed={activeGroup === group.title} onClick={() => setActiveGroup(group.title)}>
+          <span className="tech-tab-index">0{index + 1}</span><span>{group.title}</span><span className="tech-tab-count">{group.items.length}</span>
+        </button>)}
+      </div>
+      <div className="tech-stack-content" aria-live="polite">
+        <div className="tech-stack-content-head">
+          <span className="tech-stack-content-index">{String(skillGroups.findIndex((group) => group.title === selectedGroup.title) + 1).padStart(2, "0")}</span>
+          <div><span className="eyebrow">{lang === "id" ? "AREA PENGEMBANGAN" : "DEVELOPMENT AREA"}</span><h3>{selectedGroup.title}</h3>
+            <p>{lang === "id" ? "Pilih kategori lain untuk menjelajahi toolkit." : "Select another category to explore the toolkit."}</p>
+          </div>
+        </div>
+        <div className="tech-stack-items">{selectedGroup.items.map((item, index) => <span className="tech-stack-item" key={item} style={{ "--item-index": index } as import("react").CSSProperties}><span className="tech-stack-item-dot"/>{item}</span>)}</div>
+        <div className="tech-stack-note"><Layers3 size={16}/><span>{lang === "id" ? "Ditampilkan sebagai teknologi yang digunakan atau dipelajari, bukan peringkat kemampuan." : "Shown as technologies used or studied, not as proficiency rankings."}</span></div>
+      </div>
+    </div>
+  </section>;
 }
 
 function PageIntro({ eyebrow, title, text }: any) {
@@ -353,7 +382,7 @@ function ProjectsPage({ lang }: any) {
   return <><PageIntro eyebrow="PORTFOLIO / PROJECTS" title={lang==="id"?"Proyek dan eksplorasi pengembangan.":"Projects and development explorations."} text={lang==="id"?"Setiap proyek memiliki konteks, tujuan, dan tingkat kelengkapan yang berbeda. Detail yang belum terverifikasi ditandai secara terbuka.":"Projects vary in scope and completion. Details that still need verification are clearly identified."}/>
     <section className="section container"><div className="project-tools"><label className="search-field"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={lang==="id"?"Cari proyek atau teknologi...":"Search projects or technologies..."} aria-label="Search projects"/></label><div className="filter-row"><Filter size={16}/>{categories.map(c=><button key={c} type="button" aria-pressed={category===c} className={`filter-chip ${category===c?"selected":""}`} onClick={()=>setCategory(c)}>{c==="All"?(lang==="id"?"Semua":"All"):c}</button>)}</div></div>
     <div className="project-results" aria-live="polite">{lang==="id"?`Menampilkan ${filtered.length} dari ${projects.length} proyek`:`Showing ${filtered.length} of ${projects.length} projects`}</div>
-    <div className="project-grid">{filtered.map(p=><ProjectCard key={p.slug} project={p} lang={lang}/>)}</div>
+    <div className="project-grid">{filtered.map(p=><ProjectCard key={p.slug} project={p} lang={lang} index={projects.indexOf(p)}/>)}</div>
     {filtered.length===0&&<div className="empty-state"><Search size={28}/><h3>{lang==="id"?"Tidak ada proyek ditemukan":"No projects found"}</h3><p>{lang==="id"?"Coba kata kunci atau kategori lain.":"Try another search term or category."}</p><button className="button button-secondary" onClick={()=>{setQuery("");setCategory("All")}}>{lang==="id"?"Reset filter":"Reset filters"}</button></div>}</section></>;
 }
 
