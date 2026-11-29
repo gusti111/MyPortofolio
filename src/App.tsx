@@ -11,8 +11,6 @@ import { ProjectPage, ExperiencePage, EducationPage, CertificationsPage, ResumeP
 type Lang = "id" | "en";
 type Theme = "light" | "dark" | "system";
 
-
-
 const copy = {
   id: {
     nav: ["Beranda", "Tentang", "Keahlian", "Proyek", "Pengalaman", "Pendidikan", "Sertifikasi", "Kontak"],
@@ -185,8 +183,7 @@ function App() {
         <Route path="/resume" element={<ResumePage lang={prefs.lang} />} />
         <Route path="/contact" element={<ContactPage lang={prefs.lang} />} />
         <Route path="*" element={<NotFound {...prefs} />} />
-        </Routes>
-
+      </Routes>
     </main>
     <Footer t={prefs.t} />
     <ScrollEffects lang={prefs.lang} />
