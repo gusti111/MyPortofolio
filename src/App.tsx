@@ -511,7 +511,7 @@ function ProjectPage({ lang }: any) {
           <span className="eyebrow">{lang === "id" ? "RINGKASAN" : "AT A GLANCE"}</span>
           <strong>{String(project.highlights.length).padStart(2, "0")}</strong>
           <span>{lang === "id" ? "sorotan pengembangan tercatat" : "recorded project highlights"}</span>
-          <divider/>
+          <div className="case-divider"/>
           <strong>{String(project.stack.length).padStart(2, "0")}</strong>
           <span>{lang === "id" ? "teknologi tercatat" : "recorded technologies"}</span>
         </div>
