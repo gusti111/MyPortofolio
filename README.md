@@ -54,7 +54,7 @@ flowchart TD
 | UI | React 18 |
 | Language | TypeScript |
 | Build tool | Vite 6 |
-| Routing | React Router 6 |
+| Routing | React Router 7 |
 | Styling | Tailwind CSS 3 |
 | Icons | Lucide React |
 | Hosting target | Firebase Hosting |
@@ -88,19 +88,35 @@ Preview the generated build:
 
 ## Firebase Hosting deployment
 
-1. Create a Firebase project in the Firebase Console.
-2. Install and authenticate the Firebase CLI.
-3. Copy .firebaserc.example to .firebaserc and replace the project ID.
-4. Select the intended Firebase project.
-5. Build the application.
-6. Deploy the Hosting target.
+The repository is preconfigured for Firebase Hosting project `myportofolio-dc48d`. The Hosting configuration publishes the Vite production output from `dist/` and rewrites application routes to `index.html`.
+
+### Automatic deployment from GitHub
+
+The `.github/workflows/firebase-hosting-deploy.yml` workflow waits for **Portfolio CI** to finish successfully on `main`, rebuilds the same validated commit, and deploys the result to the Firebase live channel.
+
+To enable it:
+
+1. In Firebase / Google Cloud, create or use a service account for the Hosting project and grant the permissions required to deploy Firebase Hosting.
+2. Store the service account JSON key in GitHub repository **Settings → Secrets and variables → Actions → New repository secret**.
+3. Use this exact secret name: `FIREBASE_SERVICE_ACCOUNT_MYPORTOFOLIO_DC48D`.
+4. After the secret is saved, a successful push to `main` will trigger the live deployment. A manual run is also available from GitHub Actions.
+
+The workflow deliberately skips deployment when the secret is absent. Never commit the service-account JSON key to the repository.
+
+Firebase's official GitHub integration can also create the service account, store the secret, and generate workflows through `firebase init hosting:github`: https://firebase.google.com/docs/hosting/github-integration
+
+### Manual deployment
 
     npm install -g firebase-tools
     firebase login
+    firebase use myportofolio-dc48d
+    npm ci
+    npm run verify:portfolio
+    npm run typecheck
     npm run build
-    firebase deploy --only hosting
+    firebase deploy --only hosting --project myportofolio-dc48d
 
-Firebase Hosting serves the production output from dist/. Review firebase.json and project aliases before deploying.
+Firebase Hosting serves the production output from `dist/`. Review `firebase.json` and the project ID before deploying.
 
 ## Project structure
 
