@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Award, BriefcaseBusiness, Check,
   Command, FileText, Github, GraduationCap, Home, Languages, Mail,
@@ -179,6 +179,7 @@ function App() {
       <Suspense fallback={<div className="route-loading container" role="status">{prefs.lang === "id" ? "Memuat halaman..." : "Loading page..."}</div>}>
         <Routes>
           <Route path="/" element={<HomePage {...prefs} />} />
+          <Route path="/index.html" element={<Navigate to="/" replace />} />
           <Route path="/about" element={<AboutPage {...prefs} />} />
           <Route path="/skills" element={<SkillsPage {...prefs} />} />
           <Route path="/projects" element={<ProjectsPage {...prefs} />} />
