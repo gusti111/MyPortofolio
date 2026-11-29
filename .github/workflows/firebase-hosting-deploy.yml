@@ -1,0 +1,118 @@
+name: Firebase Hosting Deploy
+
+on:
+  workflow_run:
+    workflows: ["Portfolio CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-hosting-live
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy the Vite app to Firebase Hosting
+    if: ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Firebase deployment secret
+        id: firebase-secret
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MYPORTOFOLIO_DC48D }}
+        run: |
+          if [ -n "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+            echo "Firebase deployment credential is configured."
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Firebase deployment skipped"
+              echo
+              echo "Add the repository secret `FIREBASE_SERVICE_ACCOUNT_MYPORTOFOLIO_DC48D` to enable automatic live deployment."
+              echo "The source build and CI checks are unaffected."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice::Firebase deployment skipped: repository secret FIREBASE_SERVICE_ACCOUNT_MYPORTOFOLIO_DC48D is not configured."
+          fi
+
+      - name: Check out the validated main commit
+        if: steps.firebase-secret.outputs.configured == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Set up Node.js
+        if: steps.firebase-secret.outputs.configured == 'true'
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          package-manager-cache: false
+
+      - name: Install dependencies
+        if: steps.firebase-secret.outputs.configured == 'true'
+        run: npm ci
+
+      - name: Verify portfolio content and SEO assets
+        if: steps.firebase-secret.outputs.configured == 'true'
+        run: npm run verify:portfolio
+
+      - name: Audit production dependencies
+        if: steps.firebase-secret.outputs.configured == 'true'
+        run: npm audit --omit=dev --audit-level=moderate
+
+      - name: Report high-severity dependency advisories
+        if: steps.firebase-secret.outputs.configured == 'true'
+        run: npm audit --audit-level=high
+
+      - name: TypeScript validation
+        if: steps.firebase-secret.outputs.configured == 'true'
+        run: npm run typecheck
+
+      - name: Build production assets
+        if: steps.firebase-secret.outputs.configured == 'true'
+        run: npm run build
+
+      - name: Deploy to Firebase Hosting live channel
+        if: steps.firebase-secret.outputs.configured == 'true'
+        id: firebase-deploy
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MYPORTOFOLIO_DC48D }}
+          projectId: myportofolio-dc48d
+          channelId: live
+
+      - name: Smoke test the live Firebase SPA
+        if: steps.firebase-secret.outputs.configured == 'true'
+        env:
+          BASE_URL: https://myportofolio-dc48d.web.app
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 "$BASE_URL/" -o /tmp/portfolio-home.html
+          grep -Eq '<script[^>]+src="/assets/[^"]+\.js"' /tmp/portfolio-home.html
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 "$BASE_URL/projects/gurupro" -o /tmp/portfolio-project.html
+          grep -q 'id="root"' /tmp/portfolio-project.html
+          curl --fail --silent --show-error "$BASE_URL/robots.txt" -o /tmp/portfolio-robots.txt
+          grep -q 'sitemap.xml' /tmp/portfolio-robots.txt
+          curl --fail --silent --show-error "$BASE_URL/sitemap.xml" -o /tmp/portfolio-sitemap.xml
+          grep -Fq "$BASE_URL/projects/gurupro" /tmp/portfolio-sitemap.xml
+          echo "Firebase live smoke tests passed for the homepage, SPA project route, robots.txt, and sitemap.xml."
+
+      - name: Add deployment result to summary
+        if: steps.firebase-secret.outputs.configured == 'true'
+        env:
+          DEPLOY_URLS: ${{ steps.firebase-deploy.outputs.urls }}
+        run: |
+          {
+            echo "## Firebase Hosting deployment"
+            echo
+            echo "The validated Vite production build was submitted to the Firebase live channel."
+            if [ -n "$DEPLOY_URLS" ]; then
+              echo
+              echo "Deployment URL: $DEPLOY_URLS"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
