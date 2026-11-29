@@ -740,3 +740,71 @@ body {
 @media(prefers-reduced-motion:reduce) {
   .route-loading::before { animation: none; }
 }
+
+
+/* Route-level Lighthouse fixes: contrast, readable credentials, and resume controls */
+.experience-type {
+  color: #1d4ed8;
+  font-size: 12px;
+}
+:root[data-theme="dark"] .experience-type {
+  color: #bfdbfe;
+  background: rgba(96,165,250,.14);
+}
+.experience-period,
+.experience-verification-note {
+  font-size: 12px;
+}
+.experience-entry-rail > span {
+  font-size: 12px;
+}
+.credential-card-type,
+.credential-card-number,
+.credential-card-body > .eyebrow,
+.credential-card-body > p,
+.credential-card-footer > span,
+.credential-card-footer .text-link,
+.credentials-source-note p {
+  font-size: 12px;
+}
+.credential-card-body > .eyebrow {
+  letter-spacing: .1em;
+}
+.resume-block p,
+.resume-item {
+  font-size: 12px;
+}
+.resume-item span,
+.resume-contact,
+.resume-contact a,
+.resume-block h2,
+.resume-actions .button,
+.resume-footnote {
+  font-size: 12px;
+}
+.resume-contact {
+  gap: 3px;
+}
+.resume-contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 4px;
+}
+.resume-footnote {
+  color: #667085;
+}
+.footer-inner p,
+.lang-btn span {
+  font-size: 12px;
+}
+@media print {
+  .resume-paper { font-size: 12px; }
+  .resume-block p,
+  .resume-item,
+  .resume-item span,
+  .resume-contact,
+  .resume-contact a,
+  .resume-block h2,
+  .resume-footnote { font-size: 12px; }
+}
