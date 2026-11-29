@@ -1148,3 +1148,72 @@ button, a { touch-action: manipulation; }
     transform: none !important;
   }
 }
+
+
+/* Final viewport corrections using the actual component class names. */
+h1,h2,h3,p,a,button,strong,span { overflow-wrap: normal; }
+p, .project-description, .detail-description, .resume-contact a,
+.social-card small, .footer-inner p { overflow-wrap: anywhere; }
+.hero-code-panel { min-width: 0; max-width: 100%; }
+.hero-code-panel code { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.monogram-card { max-width: calc(100vw - 36px); }
+.hero-orbit { max-width: calc(100vw - 28px); }
+.nav-wrap, .nav-actions, .desktop-nav, .desktop-nav.open { min-width: 0; max-width: 100%; }
+.project-results, .project-tools, .filter-row, .search-field { min-width: 0; max-width: 100%; }
+.detail-heading, .project-case-heading { min-width: 0; }
+.detail-cover, .project-case-cover { width: 100%; max-width: 100%; }
+.detail-layout, .project-case-content, .project-case-main, .project-case-sidebar,
+.contact-main, .contact-side, .resume-paper, .resume-header, .resume-contact {
+  min-width: 0;
+}
+.resume-contact a { max-width: 100%; }
+.experience-entry, .experience-entry-card, .education-card,
+.credential-card, .credential-card-body { min-width: 0; }
+.experience-entry-card h2, .education-card h2,
+.credential-card h3 { overflow-wrap: anywhere; }
+
+@media (max-width: 850px) {
+  .nav-wrap { gap: 8px; }
+  .desktop-nav.open { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .detail-heading, .project-case-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .project-case-status, .status-pill { max-width: 100%; white-space: normal; }
+  .detail-layout { grid-template-columns: minmax(0,1fr); }
+  .detail-sidebar { order: initial; }
+  .detail-info { position: static; }
+  .credentials-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  .site-header { width: 100%; }
+  .nav-wrap { width: calc(100% - 24px); }
+  .nav-actions { flex: 0 0 auto; }
+  .brand { min-width: 0; }
+  .brand-name { white-space: nowrap; }
+  .hero-code-panel code { font-size: 9px; }
+  .hero-visual { width: 100%; min-width: 0; }
+  .hero-orbit { max-width: calc(100vw - 40px); }
+  .detail-heading, .project-case-heading { padding-top: 28px; }
+  .detail-heading h1, .project-case-heading h1 { font-size: clamp(32px,9vw,43px); letter-spacing: -.055em; }
+  .detail-cover, .project-case-cover { min-height: 180px; aspect-ratio: 16/10; }
+  .project-tools { align-items: stretch; gap: 12px; }
+  .search-field { width: 100%; min-width: 0; }
+  .filter-row { align-items: flex-start; }
+  .credentials-grid { grid-template-columns: minmax(0,1fr); }
+  .experience-entry { grid-template-columns: 30px minmax(0,1fr); gap: 9px; }
+  .experience-entry-rail > span { width: 29px; height: 29px; }
+  .education-card { align-items: flex-start; }
+  .gpa-mark { flex: 0 0 auto; }
+  .contact-layout { grid-template-columns: minmax(0,1fr); }
+  .resume-header { flex-direction: column; gap: 18px; }
+  .resume-contact { align-items: flex-start; }
+}
+@media (max-width: 360px) {
+  .brand-name { font-size: 15px; }
+  .nav-wrap { gap: 5px; }
+  .nav-actions { gap: 0; }
+  .nav-actions .icon-btn { min-width: 30px; padding-inline: 3px; }
+  .hero h1 { font-size: 34px; }
+  .availability { letter-spacing: .06em; }
+  .hero-code-panel { padding: 8px; }
+  .hero-code-panel>div { grid-template-columns: 14px minmax(0,1fr); gap: 4px; }
+  .hero-code-panel code { font-size: 8px; }
+}
